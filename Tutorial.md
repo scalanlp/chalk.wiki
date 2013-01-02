@@ -4,6 +4,8 @@ This page covers some what you need to do to start training models. To follow th
 
 The Open American National corpus has provided a set of open, unencumbered annotations for multiple domains (yay!) in the Manually Annotated Sub-Corpus (MASC), which we'll use here. They are still finalizing MASC 3.0, but [MASC 3.0 RC2](www.anc.org/downloads/MASC-3.0.0-RC2.tgz) is available.
 
+**Note**: You may find there are things you wish were different about the MASC annotations (choices about tokenization, etc). They love to get feedback, so be sure to let them know by writing to anc@anc.org.
+
 ## Converting the data
 
 The MASC annotations are provided in multiple XML files. Chalk provides a conversion utility that transforms the XML into the input formats needed for training sentence detection, tokenizer, and named-entity recognition models (for both Chalk and OpenNLP).
@@ -16,10 +18,11 @@ $ wget www.anc.org/downloads/MASC-3.0.0-RC2.tgz
 $ tar xzf MASC-3.0.0-RC2.tgz
 $ chalk run chalk.corpora.MascTransform data /tmp/chalk-masc-data
 Creating train
-Success: data/spoken/court-transcript,Day3PMSession
-Success: data/spoken/court-transcript,Lessig-court-transcript
-Success: data/spoken/telephone,sw2025-ms98-a-trans
-Success: data/spoken/telephone,sw2014-ms98-a-trans
+Success: data/written/ficlets,1401
+Success: data/written/ficlets,1403
+Success: data/written/ficlets,1402
+Failure: data/written/non-fiction,CUP1
+Success: data/written/non-fiction,rybczynski-ch3
 <...more status output...>
 $ cd /tmp/chalk-masc-data
 $ ls
@@ -38,53 +41,146 @@ I<SPLIT>, too checked out a few listings for under $1,000 and was absolutely sho
 A $1,000 house<SPLIT>, which could be fixed up into maybe a $<SPLIT>30<SPLIT>-<SPLIT>40,000 house comes with a tax bill of $<SPLIT>4<SPLIT>-<SPLIT>6<SPLIT>K per year<SPLIT>!
 The taxes on my $140K house in an urban area of Mississippi are only $<SPLIT>1500<SPLIT>/<SPLIT>year<SPLIT>.
 ```
-Assuming things went smoothly, you are ready to train models.
+Assuming things went smoothly, you are ready to train models. All of the following instructions assume you are in the chalk-masc-data directory.
+
+# Example text
+
+We need an example text. Run the following commands to get a text about [Aravind Joshi](http://www.cis.upenn.edu/~joshi/) (which I modified from the page about his lifetime achievement award) set up for this.
+
+```
+$ cd /tmp/chalk-masc-data
+$ echo "The Association for Computational Linguistics is proud to present its first Lifetime Achievement Award to Prof. Aravind Joshi of the University of Pennsylvania. Aravind Joshi was born in 1929 in Pune, India, where he completed his secondary education as well as his first degree in Mechanical and Electrical Engineering, the latter in 1950. He worked as a research assistant in Linguistics at Penn from 1958-60, while completing his Ph.D. in Electrical Engineering, in 1960. Joshi's work and the work of his Penn colleagues at the frontiers of Cognitive Science was rewarded in 1991 by the establishment of a National Science Foundation Science and Technology Center for Research in Cognitive Science, which Aravind Joshi co-directed until 2001. Dr. Joshi has supervised thirty-six Ph.D. theses to-date, on topics including information and coding theory, and also pure linguistics." > joshi.txt
+```
+
+Joshi rocks.
 
 # Training a sentence detector and evaluating it
 
-TBA
-
-# Training a tokenizer and evaluating it
-
-In the chalk-masc-data directory, do the following to train a tokenizer.
+Do the following to train a sentence detector.
 
 ```
-$ chalk cli TokenizerTrainer -encoding UTF-8 -lang en -data train/train-tok.txt -model eng-masc-token-tmp.bin
+$ chalk cli SentenceDetectorTrainer -encoding UTF-8 -lang en -data train/train-sent.txt -model eng-masc-sent-tmp.bin
 Indexing events using cutoff of 5
 
-	Computing event counts...  done. 1134714 events
+	Computing event counts...  done. 24097 events
 	Indexing...  done.
-Sorting and merging events... done. Reduced 1134714 events to 197480.
+Sorting and merging events... done. Reduced 24097 events to 18744.
 Done indexing.
 Incorporating indexed data for training...  
 done.
-	Number of Event Tokens: 197480
+	Number of Event Tokens: 18744
 	    Number of Outcomes: 2
-	  Number of Predicates: 43226
+	  Number of Predicates: 2141
 ...done.
 Computing model parameters ...
 Performing 100 iterations.
-  1:  ... loglikelihood=-786523.8098431849	0.9463609332395652
-  2:  ... loglikelihood=-151888.98955917868	0.9595113834851777
-  3:  ... loglikelihood=-83761.58961438235	0.9800205161829324
+  1:  ... loglikelihood=-16702.767609955576	0.24567373531974934
+  2:  ... loglikelihood=-11107.7261789502	0.7935012657177242
+  3:  ... loglikelihood=-9800.58887752625	0.8331327551147446
+  4:  ... loglikelihood=-9119.485892487737	0.8484458646304519
+  5:  ... loglikelihood=-8668.888020054215	0.859111092667137
 <more iterations>
- 99:  ... loglikelihood=-8550.341262204405	0.9977633130462831
-100:  ... loglikelihood=-8526.913068011585	0.9977641943256186
-Writing tokenizer model ... done (0.648s)
+ 96:  ... loglikelihood=-5931.843414354149	0.9025604847076399
+ 97:  ... loglikelihood=-5926.309056645842	0.9036809561356185
+ 98:  ... loglikelihood=-5920.848201519377	0.9037639540191725
+ 99:  ... loglikelihood=-5915.459295879804	0.9038054529609495
+100:  ... loglikelihood=-5910.1408344018955	0.9038469519027265
+Writing sentence detector model ... done (0.094s)
 
-Wrote tokenizer model to
-path: /tmp/chalk-masc-data/eng-masc-token.bin
+Wrote sentence detector model to
+path: /tmp/chalk-masc-data/eng-masc-sent-tmp-bin
 ```
+
+Now run it on the example text.
+
+```
+$ chalk cli SentenceDetector eng-masc-sent-tmp.bin < joshi.txt 
+Loading Sentence Detector model ... done (0.052s)
+The Association for Computational Linguistics is proud to present its first Lifetime Achievement Award to Prof.
+Aravind Joshi of the University of Pennsylvania.
+Aravind Joshi was born in 1929 in Pune, India, where he completed his secondary education as well as his first degree in Mechanical and Electrical Engineering, the latter in 1950.
+He worked as a research assistant in Linguistics at Penn from 1958-60, while completing his Ph.D. in Electrical Engineering, in 1960.
+Joshi's work and the work of his Penn colleagues at the frontiers of Cognitive Science was rewarded in 1991 by the establishment of a National Science Foundation Science and Technology Center for Research in Cognitive Science, which Aravind Joshi co-directed until 2001.
+Dr. Joshi has supervised thirty-six Ph.D. theses to-date, on topics including information and coding theory, and also pure linguistics.
+
+
+
+Average: 2000.0 sent/s 
+Total: 6 sent
+Runtime: 0.0030s
+```
+
+Overall, things look fine except the split on 'Prof.'. There is only one training example in train-sent.txt, so there is not much to go on for the model and it thinks it is a sentence ending period rather than an indicator of an abbreviation.
+
+Evaluate the model.
+
+```
+$ chalk cli SentenceDetectorEvaluator -model eng-masc-sent-tmp.bin -data dev/dev-sent.txt -lang en
+Loading Sentence Detector model ... done (0.050s)
+Evaluating ... done
+
+Precision: 0.7094477998274374
+Recall: 0.7389350707706134
+F-Measure: 0.7238912732474964
+```
+
+This performance is pretty bad. Looking at the data, there are probably some changes that need to be made to the MASC conversion. E.g. it includes lines like this in dev/dev-sent.txt:
+
+```
+Vocal Impulses g2 (la pianista irlandesa) 2008-11-09T21:46:33Z ID: 45759 Prequels: 45750  Sequels: 458
+73
+```
+and
+```
+"Not now. It's too confusing to get into now."
+?
+I hated how, no matter how rude and angry I could be, Karon would always stay so calm.
+```
+
+
+# Training a tokenizer and evaluating it
+
+Do the following to train a tokenizer. (I'll suppress the output from here on.)
+
+```
+$ chalk cli TokenizerTrainer -encoding UTF-8 -lang en -data train/train-tok.txt -model eng-masc-token-tmp.bin
+```
+To test the tokenizer on the example text, we need to pass it through the sentence detector first and then on to the tokenizer.
+
+```
+$ chalk cli SentenceDetector eng-masc-sent-tmp.bin < joshi.txt  | chalk cli TokenizerME eng-masc-token-tmp.bin 
+Loading Sentence Detector model ... Loading Tokenizer model ... done (0.062s)
+
+
+Average: 2000.0 sent/s 
+Total: 6 sent
+Runtime: 0.0030s
+done (0.294s)
+The Association for Computational Linguistics is proud to present its first Lifetime Achievement Award to Prof .
+Aravind Joshi of the University of Pennsylvania .
+Aravind Joshi was born in 1929 in Pune , India , where he completed his secondary education as well as his first degree in Mechanical and Electrical Engineering , the latter in 1950 .
+He worked as a research assistant in Linguistics at Penn from 1958- 60 , while completing his Ph .D. in Electrical Engineering , in 1960 .
+Joshi 's work and the work of his Penn colleagues at the frontiers of Cognitive Science was rewarded in 1991 by the establishment of a National Science Foundation Science and Technology Center for Research in Cognitive Science , which Aravind Joshi co-directed until 2001 .
+Dr . Joshi has supervised thirty-six Ph .D. theses to-date , on topics including information and coding theory , and also pure linguistics .
+
+
+
+Average: 67.3 sent/s 
+Total: 7 sent
+Runtime: 0.104s
+```
+There are definitely some odd tokenizations there -- but the model is doing what it is supposed to do given the annotation. For example, MASC has two tokens "Dr" and "." for "Dr.". (I've contacted the MASC creators about this, since, e.g. the Penn Treebank tends do have tokenization of "Dr." and "Ph." "D.", etc.)
+
 You can evaluate the performance of the trained tokenizer against the development data as follows.
 
 ```
 $ chalk cli TokenizerMEEvaluator -model eng-masc-token-tmp.bin -data dev/dev-tok.txt -lang en
-Loading Tokenizer model ... done (0.274s)
+Loading Tokenizer model ... done (0.280s)
 Evaluating ... done
 
-Precision: 0.9867372561824133
-Recall: 0.9743674384327212
-F-Measure: 0.9805133355221228
+Precision: 0.9870173026240403
+Recall: 0.9801661356395084
+F-Measure: 0.9835797887524979
 ```
 
 # Training named entity recognizers and evaluating them
