@@ -45,14 +45,18 @@ Assuming things went smoothly, you are ready to train models. All of the followi
 
 # Example text
 
-We need an example text. Run the following commands to get a text about [Aravind Joshi](http://www.cis.upenn.edu/~joshi/) (which I modified from the page about his lifetime achievement award) set up for this.
+We need an example text, so let's use one about [Aravind Joshi](http://www.cis.upenn.edu/~joshi/)'s ACL lifetime achievement award. (Note: I've made a few modifications and edits to make it a better example.)
+
+> The Association for Computational Linguistics is proud to present its first Lifetime Achievement Award to Prof. Aravind Joshi of the University of Pennsylvania. Aravind Joshi was born in 1929 in Pune, India, where he completed his secondary education as well as his first degree in Mechanical and Electrical Engineering, the latter in 1950. He worked as a research assistant in Linguistics at Penn from 1958-60, while completing his Ph.D. in Electrical Engineering, in 1960. Joshi's work and the work of his Penn colleagues at the frontiers of Cognitive Science was rewarded in 1991 by the establishment of a National Science Foundation Science and Technology Center for Research in Cognitive Science, which Aravind Joshi co-directed until 2001. Dr. Joshi has supervised thirty-six Ph.D. theses to-date, on topics including information and coding theory, and also pure linguistics.
+
+Joshi rocks.
+
+Run the following commands to get things set up with this text.
 
 ```
 $ cd /tmp/chalk-masc-data
 $ echo "The Association for Computational Linguistics is proud to present its first Lifetime Achievement Award to Prof. Aravind Joshi of the University of Pennsylvania. Aravind Joshi was born in 1929 in Pune, India, where he completed his secondary education as well as his first degree in Mechanical and Electrical Engineering, the latter in 1950. He worked as a research assistant in Linguistics at Penn from 1958-60, while completing his Ph.D. in Electrical Engineering, in 1960. Joshi's work and the work of his Penn colleagues at the frontiers of Cognitive Science was rewarded in 1991 by the establishment of a National Science Foundation Science and Technology Center for Research in Cognitive Science, which Aravind Joshi co-directed until 2001. Dr. Joshi has supervised thirty-six Ph.D. theses to-date, on topics including information and coding theory, and also pure linguistics." > joshi.txt
 ```
-
-Joshi rocks.
 
 # Training a sentence detector and evaluating it
 
