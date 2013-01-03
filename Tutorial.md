@@ -1,4 +1,4 @@
-This page covers some what you need to do to start training models. To follow the instructions on this page, you must have successfully compiled and installed Chalk as described in the README.
+This page covers some what you need to do to start training models. To follow the instructions on this page, you must have successfully compiled and installed Chalk as described in the README. Also, you must be using a clone of the repository (the last release, v1.0, won't do).
 
 # MASC data
 
@@ -140,7 +140,7 @@ and
 ?
 I hated how, no matter how rude and angry I could be, Karon would always stay so calm.
 ```
-
+Some modifications to the MASC transformation code will probably fix this.
 
 # Training a tokenizer and evaluating it
 
@@ -173,7 +173,7 @@ Average: 67.3 sent/s
 Total: 7 sent
 Runtime: 0.104s
 ```
-There are definitely some odd tokenizations there -- but the model is doing what it is supposed to do given the annotation. For example, MASC has two tokens "Dr" and "." for "Dr.". (I've contacted the MASC creators about this, since, e.g. the Penn Treebank tends do have tokenization of "Dr." and "Ph." "D.", etc.)
+There are definitely some odd tokenizations there -- but the model is doing what it is supposed to do given the annotation. For example, MASC has two tokens "Dr" and "." for "Dr.". (I've contacted the MASC creators about this, since, e.g. the Penn Treebank tends to have tokenization of "Dr." and "Ph." "D.", etc.)
 
 You can evaluate the performance of the trained tokenizer against the development data as follows.
 
