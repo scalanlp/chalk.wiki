@@ -12,5 +12,5 @@ Chalk's purpose is to allow development of the OpenNLP library in a Scala-centri
 ### Releases
 
 * 1.0: The first release, which is essentially the same as OpenNLP 1.5.3, but with opennlp.* renamed to chalk.* and using SBT as the build system.
-* 1.1.0: Pulled out opennlp.learn to create the [Nak Machine Learning library](https://github.com/jasonbaldridge/nak).
+* 1.1.0: Pulled out opennlp.learn to create the [Nak Machine Learning library](https://github.com/jasonbaldridge/nak). Support for training models on the MASC corpus.
 
