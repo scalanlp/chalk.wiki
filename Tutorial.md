@@ -2,7 +2,7 @@ This page covers some what you need to do to start training models. To follow th
 
 # MASC data
 
-The Open American National corpus has provided a set of open, unencumbered annotations for multiple domains (yay!) in the Manually Annotated Sub-Corpus (MASC), which we'll use here. They are still finalizing MASC 3.0, but [MASC 3.0 RC2](www.anc.org/downloads/MASC-3.0.0-RC2.tgz) is available.
+The Open American National corpus has provided a set of open, unencumbered annotations for multiple domains (yay!) in the Manually Annotated Sub-Corpus (MASC). We'll use [MASC v3.0.0](http://www.anc.org/MASC/download/MASC-3.0.0.tg) here. 
 
 **Note**: You may find there are things you wish were different about the MASC annotations (choices about tokenization, etc). They love to get feedback, so be sure to let them know by writing to anc@anc.org.
 
@@ -14,9 +14,9 @@ The MASC annotations are provided in multiple XML files. Chalk provides a conver
 $ cd /tmp/
 $ mkdir masc
 $ cd masc
-$ wget www.anc.org/downloads/MASC-3.0.0-RC2.tgz
-$ tar xzf MASC-3.0.0-RC2.tgz
-$ chalk run chalk.corpora.MascTransform data /tmp/chalk-masc-data
+$ wget http://www.anc.org/MASC/download/MASC-3.0.0.tg
+$ tar xzf MASC-3.0.0.tgz
+$ chalk run chalk.corpora.MascTransform data/written /tmp/chalk-masc-data
 Creating train
 Success: data/written/ficlets,1401
 Success: data/written/ficlets,1403
@@ -37,7 +37,6 @@ train-ner.txt  train-sent.txt  train-tok.txt
 Check that you've got the right output by running the following command and comparing your output to this.
 ```
 $ tail -3 train/train-tok.txt 
-I<SPLIT>, too checked out a few listings for under $1,000 and was absolutely shocked at the property taxes<SPLIT>.
 A $1,000 house<SPLIT>, which could be fixed up into maybe a $<SPLIT>30<SPLIT>-<SPLIT>40,000 house comes with a tax bill of $<SPLIT>4<SPLIT>-<SPLIT>6<SPLIT>K per year<SPLIT>!
 The taxes on my $140K house in an urban area of Mississippi are only $<SPLIT>1500<SPLIT>/<SPLIT>year<SPLIT>.
 ```
@@ -66,40 +65,36 @@ Do the following to train a sentence detector.
 $ chalk cli SentenceDetectorTrainer -encoding UTF-8 -lang en -data train/train-sent.txt -model eng-masc-sent-tmp.bin
 Indexing events using cutoff of 5
 
-	Computing event counts...  done. 24097 events
+	Computing event counts...  done. 19168 events
 	Indexing...  done.
-Sorting and merging events... done. Reduced 24097 events to 18744.
+Sorting and merging events... done. Reduced 19168 events to 14302.
 Done indexing.
 Incorporating indexed data for training...  
 done.
-	Number of Event Tokens: 18744
+	Number of Event Tokens: 14302
 	    Number of Outcomes: 2
-	  Number of Predicates: 2141
+	  Number of Predicates: 1667
 ...done.
 Computing model parameters ...
 Performing 100 iterations.
-  1:  ... loglikelihood=-16702.767609955576	0.24567373531974934
-  2:  ... loglikelihood=-11107.7261789502	0.7935012657177242
-  3:  ... loglikelihood=-9800.58887752625	0.8331327551147446
-  4:  ... loglikelihood=-9119.485892487737	0.8484458646304519
-  5:  ... loglikelihood=-8668.888020054215	0.859111092667137
+  1:  ... loglikelihood=-13286.245156975032	0.7741026711185309
+  2:  ... loglikelihood=-7936.714729168212	0.8232470784641068
+  3:  ... loglikelihood=-6605.629415117238	0.8643050918196995
 <more iterations>
- 96:  ... loglikelihood=-5931.843414354149	0.9025604847076399
- 97:  ... loglikelihood=-5926.309056645842	0.9036809561356185
- 98:  ... loglikelihood=-5920.848201519377	0.9037639540191725
- 99:  ... loglikelihood=-5915.459295879804	0.9038054529609495
-100:  ... loglikelihood=-5910.1408344018955	0.9038469519027265
-Writing sentence detector model ... done (0.094s)
+ 98:  ... loglikelihood=-3055.191153644887	0.9465254590984975
+ 99:  ... loglikelihood=-3050.6109732525756	0.9467341402337228
+100:  ... loglikelihood=-3046.0972508791187	0.9467341402337228
+Writing sentence detector model ... done (0.073s)
 
 Wrote sentence detector model to
-path: /tmp/chalk-masc-data/eng-masc-sent-tmp-bin
+path: /tmp/chalk-masc-data/eng-masc-sent-tmp.bin
 ```
 
 Now run it on the example text.
 
 ```
 $ chalk cli SentenceDetector eng-masc-sent-tmp.bin < joshi.txt 
-Loading Sentence Detector model ... done (0.052s)
+Loading Sentence Detector model ... done (0.039s)
 The Association for Computational Linguistics is proud to present its first Lifetime Achievement Award to Prof.
 Aravind Joshi of the University of Pennsylvania.
 Aravind Joshi was born in 1929 in Pune, India, where he completed his secondary education as well as his first degree in Mechanical and Electrical Engineering, the latter in 1950.
@@ -109,9 +104,9 @@ Dr. Joshi has supervised thirty-six Ph.D. theses to-date, on topics including in
 
 
 
-Average: 2000.0 sent/s 
+Average: 3000.0 sent/s 
 Total: 6 sent
-Runtime: 0.0030s
+Runtime: 0.0020s
 ```
 
 Overall, things look fine except the split on 'Prof.'. There is only one training example in train-sent.txt, so there is not much to go on for the model and it thinks it is a sentence ending period rather than an indicator of an abbreviation.
@@ -120,19 +115,21 @@ Evaluate the model.
 
 ```
 $ chalk cli SentenceDetectorEvaluator -model eng-masc-sent-tmp.bin -data dev/dev-sent.txt -lang en
-Loading Sentence Detector model ... done (0.050s)
+Loading Sentence Detector model ... done (0.033s)
 Evaluating ... done
 
-Precision: 0.7094477998274374
-Recall: 0.7389350707706134
-F-Measure: 0.7238912732474964
+Precision: 0.8338596065095943
+Recall: 0.8108171941426547
+F-Measure: 0.8221769847922404
 ```
 
-This performance is pretty bad. Looking at the data, there are probably some changes that need to be made to the MASC conversion. E.g. it includes lines like this in dev/dev-sent.txt:
+This performance is lower than we'd like. Looking at the data, there are probably some changes that need to be made to the MASC conversion. E.g. it includes lines like this in dev/dev-sent.txt:
 
 ```
-Vocal Impulses g2 (la pianista irlandesa) 2008-11-09T21:46:33Z ID: 45759 Prequels: 45750  Sequels: 458
-73
+"Ready!"?
+I say.
+"Let's go then."?
+Chris says.
 ```
 and
 ```
@@ -140,7 +137,7 @@ and
 ?
 I hated how, no matter how rude and angry I could be, Karon would always stay so calm.
 ```
-Some modifications to the MASC transformation code will probably fix this.
+So there are ?'s showing up oddly, probably an encoding issue. I'll look into this eventually.
 
 # Training a tokenizer and evaluating it
 
