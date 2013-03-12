@@ -14,7 +14,7 @@ The MASC annotations are provided in multiple XML files. Chalk provides a conver
 $ cd /tmp/
 $ mkdir masc
 $ cd masc
-$ wget http://www.anc.org/MASC/download/MASC-3.0.0.tg
+$ wget http://www.anc.org/MASC/download/MASC-3.0.0.tgz
 $ tar xzf MASC-3.0.0.tgz
 $ chalk run chalk.corpora.MascTransform data/written /tmp/chalk-masc-data
 Creating train
