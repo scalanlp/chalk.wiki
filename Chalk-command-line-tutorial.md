@@ -10,7 +10,7 @@ The Open American National corpus has provided a set of open, unencumbered annot
 
 The MASC annotations are provided in multiple XML files. Chalk provides a conversion utility that transforms the XML into the input formats needed for training sentence detection, tokenizer, and named-entity recognition models (for both Chalk and OpenNLP).
 
-```
+```bash
 $ cd /tmp/
 $ mkdir masc
 $ cd masc
@@ -30,12 +30,12 @@ dev  test  train
 ```
 The three directories contain data splits for training models (train), evaluating their performance while tweaking them (dev), and a held out test set for evaluating them blindly (test). Each directory contains files for sentence detection, tokenization and named entity recognition.
 
-```
+```bash
 $ ls train/
 train-ner.txt  train-sent.txt  train-tok.txt
 ```
 Check that you've got the right output by running the following command and comparing your output to this.
-```
+```bash
 $ tail -3 train/train-tok.txt 
 A $1,000 house<SPLIT>, which could be fixed up into maybe a $<SPLIT>30<SPLIT>-<SPLIT>40,000 house comes with a tax bill of $<SPLIT>4<SPLIT>-<SPLIT>6<SPLIT>K per year<SPLIT>!
 The taxes on my $140K house in an urban area of Mississippi are only $<SPLIT>1500<SPLIT>/<SPLIT>year<SPLIT>.
@@ -52,7 +52,7 @@ Joshi rocks.
 
 Run the following commands to get things set up with this text.
 
-```
+```bash
 $ cd /tmp/chalk-masc-data
 $ echo "The Association for Computational Linguistics is proud to present its first Lifetime Achievement Award to Prof. Aravind Joshi of the University of Pennsylvania. Aravind Joshi was born in 1929 in Pune, India, where he completed his secondary education as well as his first degree in Mechanical and Electrical Engineering, the latter in 1950. He worked as a research assistant in Linguistics at Penn from 1958-60, while completing his Ph.D. in Electrical Engineering, in 1960. Joshi's work and the work of his Penn colleagues at the frontiers of Cognitive Science was rewarded in 1991 by the establishment of a National Science Foundation Science and Technology Center for Research in Cognitive Science, which Aravind Joshi co-directed until 2001. Dr. Joshi has supervised thirty-six Ph.D. theses to-date, on topics including information and coding theory, and also pure linguistics." > joshi.txt
 ```
@@ -61,7 +61,7 @@ $ echo "The Association for Computational Linguistics is proud to present its fi
 
 Do the following to train a sentence detector.
 
-```
+```bash
 $ chalk cli SentenceDetectorTrainer -encoding UTF-8 -lang en -data train/train-sent.txt -model eng-masc-sent-tmp.bin
 Indexing events using cutoff of 5
 
@@ -92,7 +92,7 @@ path: /tmp/chalk-masc-data/eng-masc-sent-tmp.bin
 
 Now run it on the example text.
 
-```
+```bash
 $ chalk cli SentenceDetector eng-masc-sent-tmp.bin < joshi.txt 
 Loading Sentence Detector model ... done (0.039s)
 The Association for Computational Linguistics is proud to present its first Lifetime Achievement Award to Prof.
@@ -113,7 +113,7 @@ Overall, things look fine except the split on 'Prof.'. There is only one trainin
 
 Evaluate the model.
 
-```
+```bash
 $ chalk cli SentenceDetectorEvaluator -model eng-masc-sent-tmp.bin -data dev/dev-sent.txt -lang en
 Loading Sentence Detector model ... done (0.033s)
 Evaluating ... done
@@ -125,14 +125,14 @@ F-Measure: 0.8221769847922404
 
 This performance is lower than we'd like. Looking at the data, there are probably some changes that need to be made to the MASC conversion. E.g. it includes lines like this in dev/dev-sent.txt:
 
-```
+```bash
 "Ready!"?
 I say.
 "Let's go then."?
 Chris says.
 ```
 and
-```
+```bash
 "Not now. It's too confusing to get into now."
 ?
 I hated how, no matter how rude and angry I could be, Karon would always stay so calm.
@@ -143,12 +143,12 @@ So there are ?'s showing up oddly, probably an encoding issue. I'll look into th
 
 Do the following to train a tokenizer. (I'll suppress the output from here on.)
 
-```
+```bash
 $ chalk cli TokenizerTrainer -encoding UTF-8 -lang en -data train/train-tok.txt -model eng-masc-token-tmp.bin
 ```
 To test the tokenizer on the example text, we need to pass it through the sentence detector first and then on to the tokenizer.
 
-```
+```bash
 $ chalk cli SentenceDetector eng-masc-sent-tmp.bin < joshi.txt  | chalk cli TokenizerME eng-masc-token-tmp.bin
 
 Average: 2000.0 sent/s 
@@ -172,7 +172,7 @@ This almost all looks good. The only error is splitting the period off "Prof.", 
 
 You can evaluate the performance of the trained tokenizer against the development data as follows.
 
-```
+```bash
 $ chalk cli TokenizerMEEvaluator -model eng-masc-token-tmp.bin -data dev/dev-tok.txt -lang en
 Loading Tokenizer model ... done (0.214s)
 Evaluating ... done
@@ -186,7 +186,7 @@ F-Measure: 0.9843713045646018
 
 The MASC conversion utility in Chalk produces CONLL 2003 formatted annotations, e.g.:
 
-```
+```bash
 Isabella NNP NNP B-PER
 Shae NNP NNP I-PER
 , , , O
@@ -201,26 +201,26 @@ Carolina NNP NNP I-LOC
 
 However, Chalk (currently) needs NER training data in OpenNLP format, e.g.:
 
-```
+```bash
 <START:person> Isabella Shae <END> , a girl from <START:location> Mebane <END> <START:location> North Carolina <END> .
 ```
 
 To convert the data, use the format converter.
 
-```
+```bash
 $ chalk cli TokenNameFinderConverter conll03 -lang en -encoding UTF-8 -types person,location,organization -data train/train-ner.txt > train/train-ner-opennlp.txt
 $ chalk cli TokenNameFinderConverter conll03 -lang en -encoding UTF-8 -types person,location,organization -data dev/dev-ner.txt > dev/dev-ner-opennlp.txt
 ```
 
 Now train the model.
 
-```
+```bash
 $ chalk cli TokenNameFinderTrainer -lang en -encoding UTF-8 -data train/train-ner-opennlp.txt -model eng-masc-ner-tmp.bin
 ```
 
 Run it on the example text. (I have removed the timing information from the output given here.)
 
-```
+```bash
 $ chalk cli SentenceDetector eng-masc-sent-tmp.bin < joshi.txt | chalk cli TokenizerME eng-masc-token-tmp.bin | chalk cli TokenNameFinder eng-masc-ner-tmp.bin 
 The Association for Computational Linguistics is proud to present its first Lifetime Achievement Award to Prof .
 Aravind Joshi of the <START:organization> University of Pennsylvania <END> .
@@ -234,7 +234,7 @@ Clearly some things can be improved! This will require some changes to the annot
 
 Evaluate the model.
 
-```
+```bash
 $ chalk cli TokenNameFinderEvaluator -lang en -encoding UTF-8 -model eng-masc-ner-tmp.bin -data dev/dev-ner-opennlp.txt 
 Precision: 0.6808149405772496
 Recall: 0.31863329360349624
@@ -271,7 +271,7 @@ F-Measure: 0.4341001353179973
 
 Once you are satisfied with the development cycle, you probably want to train models on all the available data for use in applications. I'll make this easier in the future, but here's a straightforward way to do it, e.g. for the tokenizer:
 
-```
+```bash
 $ cat */*-tok.txt > all-tok.txt
 $ chalk cli TokenizerTrainer -encoding UTF-8 -lang en -data all-tok.txt -model eng-masc-token.bin
 ```
