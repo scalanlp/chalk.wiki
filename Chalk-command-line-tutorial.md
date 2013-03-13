@@ -247,7 +247,7 @@ More confirmation that there is more work to do. (Which could include checking/d
 
 To facilitate checking that things are working as expected while changes are mode to core components, Chalk includes a main method that trains models on the MASC data and evaluates them. It assumes that you have run the above commands to transform MASC into suitable formats (including generating the OpenNLP formats for NER).
 
-```
+```bash
 $ chalk run chalk.corpora.MascEval /tmp/chalk-masc-data/
 <much output for training models>
 
