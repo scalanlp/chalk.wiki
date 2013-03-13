@@ -1,9 +1,6 @@
 Here's an example to do sentence detection.
 
-
-        $ echo "Pierre Vinken, 61 years old, will join the board as a nonexecutive director Nov. 29. Mr. Vinken is chairman of Elsevier N.V., the Dutch publishing group. Rudolph Agnew, 55 years old and former chairman of Consolidated Gold Fields PLC, was named a director of this British industrial conglomerate." > input.txt
- 
-```
+```bash
 $ echo "Pierre Vinken, 61 years old, will join the board as a nonexecutive director Nov. 29. Mr. Vinken is chairman of Elsevier N.V., the Dutch publishing group. Rudolph Agnew, 55 years old and former chairman of Consolidated Gold Fields PLC, was named a director of this British industrial conglomerate." > input.txt
 
 $ wget http://opennlp.sourceforge.net/models-1.5/en-sent.bin
@@ -23,7 +20,7 @@ Runtime: 0.0020s
 
 Here's an example of doing sentence detection via the API by using the Scala console in SBT.
 
-```
+```bash
 $ cd /tmp
 $ wget http://opennlp.sourceforge.net/models-1.5/en-sent.bin
 $ cd $CHALK_DIR
