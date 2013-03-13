@@ -109,7 +109,7 @@ Total: 6 sent
 Runtime: 0.0020s
 ```
 
-Overall, things look fine except the split on 'Prof.'. There is only one training example in train-sent.txt, so there is not much to go on for the model and it thinks it is a sentence ending period rather than an indicator of an abbreviation.
+Overall, things look fine except the split on 'Prof.'. There is only one training example in train-sent.txt, and a feature cutoff of 5 is used, so there is actually no evidence to go on for the model and it thinks it is a sentence ending period rather than an indicator of an abbreviation.
 
 Evaluate the model.
 
@@ -137,7 +137,7 @@ and
 ?
 I hated how, no matter how rude and angry I could be, Karon would always stay so calm.
 ```
-So there are ?'s showing up oddly, probably an encoding issue. I'll look into this eventually.
+So there are ?'s showing up oddly, probably an encoding issue. I'll look into this eventually, and welcome anyone's help in this regard.
 
 # Training a tokenizer and evaluating it
 
@@ -149,39 +149,37 @@ $ chalk cli TokenizerTrainer -encoding UTF-8 -lang en -data train/train-tok.txt 
 To test the tokenizer on the example text, we need to pass it through the sentence detector first and then on to the tokenizer.
 
 ```
-$ chalk cli SentenceDetector eng-masc-sent-tmp.bin < joshi.txt  | chalk cli TokenizerME eng-masc-token-tmp.bin 
-Loading Sentence Detector model ... Loading Tokenizer model ... done (0.062s)
-
+$ chalk cli SentenceDetector eng-masc-sent-tmp.bin < joshi.txt  | chalk cli TokenizerME eng-masc-token-tmp.bin
 
 Average: 2000.0 sent/s 
 Total: 6 sent
 Runtime: 0.0030s
-done (0.294s)
+done (0.239s)
 The Association for Computational Linguistics is proud to present its first Lifetime Achievement Award to Prof .
 Aravind Joshi of the University of Pennsylvania .
 Aravind Joshi was born in 1929 in Pune , India , where he completed his secondary education as well as his first degree in Mechanical and Electrical Engineering , the latter in 1950 .
-He worked as a research assistant in Linguistics at Penn from 1958- 60 , while completing his Ph .D. in Electrical Engineering , in 1960 .
+He worked as a research assistant in Linguistics at Penn from 1958 - 60 , while completing his Ph.D. in Electrical Engineering , in 1960 .
 Joshi 's work and the work of his Penn colleagues at the frontiers of Cognitive Science was rewarded in 1991 by the establishment of a National Science Foundation Science and Technology Center for Research in Cognitive Science , which Aravind Joshi co-directed until 2001 .
-Dr . Joshi has supervised thirty-six Ph .D. theses to-date , on topics including information and coding theory , and also pure linguistics .
+Dr. Joshi has supervised thirty-six Ph.D. theses to-date , on topics including information and coding theory , and also pure linguistics .
 
 
 
-Average: 67.3 sent/s 
+Average: 116.7 sent/s 
 Total: 7 sent
-Runtime: 0.104s
+Runtime: 0.06s
 ```
-There are definitely some odd tokenizations there -- but the model is doing what it is supposed to do given the annotation. For example, MASC has two tokens "Dr" and "." for "Dr.". (I've contacted the MASC creators about this, since, e.g. the Penn Treebank tends to have tokenization of "Dr." and "Ph." "D.", etc.)
+This almost all looks good. The only error is splitting the period off "Prof.", which seems to happen because of the lack of training instances involving "Prof".
 
 You can evaluate the performance of the trained tokenizer against the development data as follows.
 
 ```
 $ chalk cli TokenizerMEEvaluator -model eng-masc-token-tmp.bin -data dev/dev-tok.txt -lang en
-Loading Tokenizer model ... done (0.280s)
+Loading Tokenizer model ... done (0.214s)
 Evaluating ... done
 
-Precision: 0.9870173026240403
-Recall: 0.9801661356395084
-F-Measure: 0.9835797887524979
+Precision: 0.98797731471977
+Recall: 0.9807915217751283
+F-Measure: 0.9843713045646018
 ```
 
 # Training named entity recognizers and evaluating them
@@ -202,7 +200,6 @@ Carolina NNP NNP I-LOC
 ```
 
 However, Chalk (currently) needs NER training data in OpenNLP format, e.g.:
-We first need to convert 
 
 ```
 <START:person> Isabella Shae <END> , a girl from <START:location> Mebane <END> <START:location> North Carolina <END> .
@@ -211,7 +208,7 @@ We first need to convert
 To convert the data, use the format converter.
 
 ```
-$ chalk cli TokenNameFinderConverter conll03 -lang en -encoding UTF-8 -types person,location,organization -data train/train-ner.txt > train/train-ner-opennlp.txtjbaldrid@bluebird:/tmp/chalk-masc-data
+$ chalk cli TokenNameFinderConverter conll03 -lang en -encoding UTF-8 -types person,location,organization -data train/train-ner.txt > train/train-ner-opennlp.txt
 $ chalk cli TokenNameFinderConverter conll03 -lang en -encoding UTF-8 -types person,location,organization -data dev/dev-ner.txt > dev/dev-ner-opennlp.txt
 ```
 
@@ -225,14 +222,12 @@ Run it on the example text. (I have removed the timing information from the outp
 
 ```
 $ chalk cli SentenceDetector eng-masc-sent-tmp.bin < joshi.txt | chalk cli TokenizerME eng-masc-token-tmp.bin | chalk cli TokenNameFinder eng-masc-ner-tmp.bin 
-Loading Sentence Detector model ... Loading Tokenizer model ... Loading Token Name Finder model ... done (0.066s)
-
 The Association for Computational Linguistics is proud to present its first Lifetime Achievement Award to Prof .
 Aravind Joshi of the <START:organization> University of Pennsylvania <END> .
 Aravind Joshi was born in 1929 in <START:location> Pune <END> , <START:location> India <END> , where he completed his secondary education as well as his first degree in Mechanical and Electrical Engineering , the latter in 1950 .
-He worked as a research assistant in Linguistics at Penn from 1958- 60 , while completing his Ph .D. in Electrical Engineering , in 1960 .
+He worked as a research assistant in Linguistics at Penn from 1958 - 60 , while completing his Ph.D. in Electrical Engineering , in 1960 .
 Joshi 's work and the work of his Penn colleagues at the frontiers of Cognitive Science was rewarded in 1991 by the establishment of a <START:organization> National Science Foundation Science <END> and <START:organization> Technology Center <END> for Research in Cognitive Science , which Aravind Joshi co-directed until 2001 .
-Dr . Joshi has supervised thirty-six Ph .D. theses to-date , on topics including information and coding theory , and also pure linguistics .
+Dr. Joshi has supervised thirty-six Ph.D. theses to-date , on topics including information and coding theory , and also pure linguistics .
 ```
 
 Clearly some things can be improved! This will require some changes to the annotations and perhaps some modifications to the features, etc.
@@ -241,9 +236,9 @@ Evaluate the model.
 
 ```
 $ chalk cli TokenNameFinderEvaluator -lang en -encoding UTF-8 -model eng-masc-ner-tmp.bin -data dev/dev-ner-opennlp.txt 
-Precision: 0.6956187548039969
-Recall: 0.3271872740419378
-F-Measure: 0.44504548807474803
+Precision: 0.6808149405772496
+Recall: 0.31863329360349624
+F-Measure: 0.4341001353179973
 ```
 
 More confirmation that there is more work to do. (Which could include checking/debugging the MASC transformation code to make sure it isn't messing up.)
