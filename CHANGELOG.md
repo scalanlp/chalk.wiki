@@ -1,0 +1,12 @@
+### v 1.1.2
+* Updated Chalk to reflect reorganization in Nak v1.1.1.
+* Rounded out the MASC corpus processing and added tool for training and evaluating sentence detection, tokenization, and NER on the corpus.
+* Added Scala version of the PorterStemmer.
+ 
+### v 1.1.1
+* Pulled out the maxent portion to create the [Nak](https://github.com/scalanlp/nak) library.
+* All the code from the OpenNLP library (apart from that in Nak), slightly reorganized.
+* Code (still prelimary) for working with the MASC corpus to enable training of models on the annotations it provides. See the tutorial for details.
+
+### v 1.0
+* First version cut from OpenNLP, with minor reorganization and renaming to chalk.*
