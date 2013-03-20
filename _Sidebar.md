@@ -1,3 +1,4 @@
 * [[Home]]
 * [[Tutorial]]
 * [[History]]
+* [[CHANGELOG]]
