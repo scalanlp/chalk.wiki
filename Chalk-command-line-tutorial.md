@@ -2,7 +2,7 @@ This page covers some what you need to do to start training models. To follow th
 
 # MASC data
 
-The Open American National corpus has provided a set of open, unencumbered annotations for multiple domains (yay!) in the Manually Annotated Sub-Corpus (MASC). We'll use [MASC v3.0.0](http://www.anc.org/MASC/download/MASC-3.0.0.tg) here. 
+The Open American National corpus has provided a set of open, unencumbered annotations for multiple domains (yay!) in the Manually Annotated Sub-Corpus (MASC). We'll use [MASC v3.0.0](http://www.anc.org/MASC/download/MASC-3.0.0.tgz) here. 
 
 **Note**: You may find there are things you wish were different about the MASC annotations (choices about tokenization, etc). They love to get feedback, so be sure to let them know by writing to anc@anc.org.
 
