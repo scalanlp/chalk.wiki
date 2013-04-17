@@ -1,4 +1,4 @@
-This page covers some what you need to do to start training models. To follow the instructions on this page, you must have successfully compiled and installed Chalk as described in the README. Also, you must be using a clone of the repository (the last release, v1.0, won't do).
+This page covers some what you need to do to start training models. To follow the instructions on this page, you must have successfully compiled and installed Chalk as described in the [README](https://github.com/scalanlp/chalk/blob/master/README.md). Also, you must be using a clone of the repository (the latest code, not a release).
 
 # MASC data
 
