@@ -37,8 +37,9 @@ train-ner.txt  train-sent.txt  train-tok.txt
 Check that you've got the right output by running the following command and comparing your output to this.
 ```bash
 $ tail -3 train/train-tok.txt 
-A $1,000 house<SPLIT>, which could be fixed up into maybe a $<SPLIT>30<SPLIT>-<SPLIT>40,000 house comes with a tax bill of $<SPLIT>4<SPLIT>-<SPLIT>6<SPLIT>K per year<SPLIT>!
-The taxes on my $140K house in an urban area of Mississippi are only $<SPLIT>1500<SPLIT>/<SPLIT>year<SPLIT>.
+He held me in his arms until I stopped flailing<SPLIT>.
+It passed<SPLIT>.
+This is my Hotel California<SPLIT>.
 ```
 Assuming things went smoothly, you are ready to train models. All of the following instructions assume you are in the chalk-masc-data directory.
 
