@@ -264,26 +264,24 @@ To facilitate checking that things are working as expected while changes are mod
 ```bash
 $ chalk run chalk.corpora.MascEval /tmp/chalk-masc-data/
 <much output for training models>
-
-Sentence detection
-Precision: 0.8338596065095943
-Recall: 0.8108171941426547
-F-Measure: 0.8221769847922404
+Precision: 0.8203161320316132
+Recall: 0.7937471884840306
+F-Measure: 0.8068129858253316
 
 Tokenization
-Precision: 0.98797731471977
-Recall: 0.9807915217751283
-F-Measure: 0.9843713045646018
+Precision: 0.9853392295127684
+Recall: 0.9788269748298243
+F-Measure: 0.9820723063789235
 
 NER
-Precision: 0.6808149405772496
-Recall: 0.31863329360349624
-F-Measure: 0.4341001353179973
+Precision: 0.6302131603336423
+Recall: 0.3530633437175493
+F-Measure: 0.4525790349417637
 ```
 
 # Training on all data
 
-Once you are satisfied with the development cycle, you probably want to train models on all the available data for use in applications. I'll make this easier in the future, but here's a straightforward way to do it, e.g. for the tokenizer:
+Once you are satisfied with the development cycle, you probably want to train models on all the available data for use in applications. We'll make this easier in the future, but here's a straightforward way to do it, e.g. for the tokenizer:
 
 ```bash
 $ cat */*-tok.txt > all-tok.txt
