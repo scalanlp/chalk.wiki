@@ -95,50 +95,60 @@ Now run it on the example text.
 
 ```bash
 $ chalk cli SentenceDetector eng-masc-sent-tmp.bin < joshi.txt 
-Loading Sentence Detector model ... done (0.039s)
+Loading Sentence Detector model ... done (0.042s)
 The Association for Computational Linguistics is proud to present its first Lifetime Achievement Award to Prof.
 Aravind Joshi of the University of Pennsylvania.
 Aravind Joshi was born in 1929 in Pune, India, where he completed his secondary education as well as his first degree in Mechanical and Electrical Engineering, the latter in 1950.
 He worked as a research assistant in Linguistics at Penn from 1958-60, while completing his Ph.D. in Electrical Engineering, in 1960.
 Joshi's work and the work of his Penn colleagues at the frontiers of Cognitive Science was rewarded in 1991 by the establishment of a National Science Foundation Science and Technology Center for Research in Cognitive Science, which Aravind Joshi co-directed until 2001.
-Dr. Joshi has supervised thirty-six Ph.D. theses to-date, on topics including information and coding theory, and also pure linguistics.
+Dr. Joshi has supervised thirty-six Ph.D.
+theses to-date, on topics including information and coding theory, and also pure linguistics.
 
 
 
-Average: 3000.0 sent/s 
-Total: 6 sent
-Runtime: 0.0020s
+Average: 39.5 sent/s 
+Total: 7 sent
+Runtime: 0.177s
 ```
 
-Overall, things look fine except the split on 'Prof.'. There is only one training example in train-sent.txt, and a feature cutoff of 5 is used, so there is actually no evidence to go on for the model and it thinks it is a sentence ending period rather than an indicator of an abbreviation.
+Overall, things look fine except the splits on 'Prof.' and 'Ph.D.'. For 'Prof.', there is only one training example in train-sent.txt, and a feature cutoff of 5 is used, so there is actually no evidence to go on for the model and it thinks it is a sentence ending period rather than an indicator of an abbreviation.
 
 Evaluate the model.
 
 ```bash
 $ chalk cli SentenceDetectorEvaluator -model eng-masc-sent-tmp.bin -data dev/dev-sent.txt -lang en
-Loading Sentence Detector model ... done (0.033s)
+Loading Sentence Detector model ... done (0.034s)
 Evaluating ... done
 
-Precision: 0.8338596065095943
-Recall: 0.8108171941426547
-F-Measure: 0.8221769847922404
+Precision: 0.8203161320316132
+Recall: 0.7937471884840306
+F-Measure: 0.8068129858253316
 ```
 
 This performance is lower than we'd like. Looking at the data, there are probably some changes that need to be made to the MASC conversion. E.g. it includes lines like this in dev/dev-sent.txt:
 
 ```bash
-"Ready!"?
-I say.
-"Let's go then."?
-Chris says.
+Wisdom from the Top
+"It's not me who can't keep a secret it's the people I tell that can't."
+- Lincoln
+"I have found the best way to give advice to your children is to find out what they want and then advise them to do that."
+- Truman
+"There's one thing about being a president - nobody can tell you when to sit down."
+- Eisenhower
+"Things are more like they are now than they have ever been before."
+- Eisenhower
+Dead Horse
+The tribal wisdom of the North American Indians, passed on from one generation to the next, says that when you discover that you are riding a dead horse, the best strategy is to dismount.
 ```
-and
+So there are lines that don't correspond to our usual notion of sentence, and we might think to handle these a bit differently as the sentence detector is really expecting to have to deal with paragraph's of sentences that need splitting, not general formatting including titles, signatures, quotations, etc.
+
+Also, there are apparent errors like the following:
+
 ```bash
-"Not now. It's too confusing to get into now."
-?
-I hated how, no matter how rude and angry I could be, Karon would always stay so calm.
+They have concluded that 5000 years ago, their ancestors were already using mobile phones"
+.
 ```
-So there are ?'s showing up oddly, probably an encoding issue. I'll look into this eventually, and welcome anyone's help in this regard.
+That could be a problem with the annotations themselves, or with the conversion, and needs looking into.
 
 # Training a tokenizer and evaluating it
 
@@ -151,36 +161,39 @@ To test the tokenizer on the example text, we need to pass it through the senten
 
 ```bash
 $ chalk cli SentenceDetector eng-masc-sent-tmp.bin < joshi.txt  | chalk cli TokenizerME eng-masc-token-tmp.bin
+Loading Sentence Detector model ... Loading Tokenizer model ... done (0.061s)
+done (0.257s)
 
-Average: 2000.0 sent/s 
-Total: 6 sent
-Runtime: 0.0030s
-done (0.239s)
+
+Average: 31.5 sent/s 
+Total: 7 sent
+Runtime: 0.222s
 The Association for Computational Linguistics is proud to present its first Lifetime Achievement Award to Prof .
 Aravind Joshi of the University of Pennsylvania .
 Aravind Joshi was born in 1929 in Pune , India , where he completed his secondary education as well as his first degree in Mechanical and Electrical Engineering , the latter in 1950 .
-He worked as a research assistant in Linguistics at Penn from 1958 - 60 , while completing his Ph.D. in Electrical Engineering , in 1960 .
+He worked as a research assistant in Linguistics at Penn from 1958 - 60 , while completing his Ph.D . in Electrical Engineering , in 1960 .
 Joshi 's work and the work of his Penn colleagues at the frontiers of Cognitive Science was rewarded in 1991 by the establishment of a National Science Foundation Science and Technology Center for Research in Cognitive Science , which Aravind Joshi co-directed until 2001 .
-Dr. Joshi has supervised thirty-six Ph.D. theses to-date , on topics including information and coding theory , and also pure linguistics .
+Dr. Joshi has supervised thirty-six Ph.D .
+theses to-date , on topics including information and coding theory , and also pure linguistics .
 
 
 
-Average: 116.7 sent/s 
-Total: 7 sent
-Runtime: 0.06s
+Average: 34.8 sent/s 
+Total: 8 sent
+Runtime: 0.23s
 ```
-This almost all looks good. The only error is splitting the period off "Prof.", which seems to happen because of the lack of training instances involving "Prof".
+This almost all looks good. The errors again center on "Prof." and "Ph.D.", which should not be split from the final periods. Again, this seems to happen because of the lack of training instances involving "Prof" (and we aren't supplying an abbreviation dictionary that would help with this).
 
 You can evaluate the performance of the trained tokenizer against the development data as follows.
 
 ```bash
 $ chalk cli TokenizerMEEvaluator -model eng-masc-token-tmp.bin -data dev/dev-tok.txt -lang en
-Loading Tokenizer model ... done (0.214s)
+Loading Tokenizer model ... done (0.205s)
 Evaluating ... done
 
-Precision: 0.98797731471977
-Recall: 0.9807915217751283
-F-Measure: 0.9843713045646018
+Precision: 0.9853392295127684
+Recall: 0.9788269748298243
+F-Measure: 0.9820723063789235
 ```
 
 # Training named entity recognizers and evaluating them
@@ -237,9 +250,9 @@ Evaluate the model.
 
 ```bash
 $ chalk cli TokenNameFinderEvaluator -lang en -encoding UTF-8 -model eng-masc-ner-tmp.bin -data dev/dev-ner-opennlp.txt 
-Precision: 0.6808149405772496
-Recall: 0.31863329360349624
-F-Measure: 0.4341001353179973
+Precision: 0.6302131603336423
+Recall: 0.3530633437175493
+F-Measure: 0.4525790349417637
 ```
 
 More confirmation that there is more work to do. (Which could include checking/debugging the MASC transformation code to make sure it isn't messing up.)
