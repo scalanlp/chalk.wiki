@@ -1,5 +1,5 @@
 ### v 1.1.3 - Nak minus OpenNLP, ready for breeze.process
-* Remove all OpenNLP Tools code.
+* All OpenNLP Tools code removed.
 * Add Twokenize (from Scalabha).
 
 ### v 1.1.2
