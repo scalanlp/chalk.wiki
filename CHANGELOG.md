@@ -1,3 +1,7 @@
+### v 1.1.3 - Nak minus OpenNLP, ready for breeze.process
+* Remove all OpenNLP Tools code.
+* Add Twokenize (from Scalabha).
+
 ### v 1.1.2
 * Updated Chalk to reflect reorganization in Nak v1.1.1.
 * Rounded out the MASC corpus processing and added tool for training and evaluating sentence detection, tokenization, and NER on the corpus.
