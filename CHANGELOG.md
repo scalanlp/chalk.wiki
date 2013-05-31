@@ -1,4 +1,7 @@
-### v 1.1.3 - Nak minus OpenNLP, ready for breeze.process
+### v 1.2.0 - Chalk incorporates breeze.process
+* Code from breeze.process v0.3 added to Chalk.
+
+### v 1.1.3 - Chalk minus OpenNLP, ready for breeze.process
 * All OpenNLP Tools code removed.
 * Add Twokenize (from Scalabha).
 
