@@ -1,3 +1,5 @@
+# NOTE: This page is now deprecated for the newer versions of Chalk, but will work with version 1.1.2.
+
 This page covers some what you need to do to start training models. To follow the instructions on this page, you must have successfully compiled and installed Chalk as described in the [README](https://github.com/scalanlp/chalk/blob/master/README.md). Also, you must be using a clone of the repository (the latest code, not a release).
 
 # MASC data
