@@ -1,3 +1,6 @@
+### v 1.3.0 - Chalk w/ start of NLP pipelines
+* Initial implementation of functional pipelines for NLP applications, and actor-based pipelines based on those components.
+
 ### v 1.2.0 - Chalk incorporates breeze.process
 * Code from breeze.process v0.3 added to Chalk.
 
