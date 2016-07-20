@@ -1,3 +1,5 @@
+**Relevant only for version 1.2.0 and older.**
+
 Here's an example to do sentence detection.
 
 ```bash
